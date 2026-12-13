@@ -1,0 +1,364 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>OPS//MATE Project Documentation</title>
+<style>
+@page { size: A4; margin: 16mm 14mm 18mm 14mm }
+body { font-family: Arial, sans-serif; color:#252936; font-size:11pt; line-height:1.45; }
+h1 { font-size:24pt; color:#171a22; border-bottom:2px solid #6652d8; padding-bottom:8px; }
+h2 { font-size:17pt; color:#6652d8; margin-top:22px; break-after:avoid; }
+h3 { font-size:13pt; color:#343946; margin-top:16px; break-after:avoid; }
+h4 { font-size:11pt; color:#343946; }
+p, li { orphans:3; widows:3 }
+ul, ol { padding-left:20px }
+code { background:#f0f1f5; padding:1px 4px; border-radius:3px }
+pre { background:#11141b; color:#edf0f6; padding:12px; border-radius:5px; white-space:pre-wrap; break-inside:avoid }
+table { width:100%; border-collapse:collapse; margin:12px 0; break-inside:avoid }
+th { background:#323846; color:white; text-align:left }
+th, td { border:1px solid #d7dae2; padding:7px; vertical-align:top }
+tr:nth-child(even) td { background:#f7f8fa }
+hr { border:0; border-top:1px solid #d7dae2 }
+</style></head><body><h1>OPS//MATE Project Documentation</h1>
+<h2>1. Project summary</h2>
+<p>OPS//MATE is a frontend prototype for an Autonomous SRE Incident Intelligence Platform.</p>
+<p>The implemented product demonstrates:</p>
+<ul>
+<li>Enterprise observability-style navigation</li>
+<li>Incident and service management</li>
+<li>Agent investigation conversations</li>
+<li>Least-privilege permission approvals</li>
+<li>Knowledge library workflows</li>
+<li>Integration status management</li>
+<li>Audit and settings interfaces</li>
+<li>Persistent browser demo conversations</li>
+</ul>
+<p>The current system is a portfolio prototype, not a live SRE control plane.</p>
+<h2>2. What is implemented</h2>
+<h3>Frontend application</h3>
+<ul>
+<li>React application with TypeScript</li>
+<li>Vite development and production toolchain</li>
+<li>React Router route-based navigation</li>
+<li>Framer Motion transitions</li>
+<li>Lucide React interface icons</li>
+<li>Recharts operational visualizations</li>
+<li>Responsive sidebar and mobile navigation</li>
+<li>Dark and light themes</li>
+<li>Demo-mode labels and toast feedback</li>
+</ul>
+<h3>Product pages</h3>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Implemented behavior</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Command Center</td>
+<td>KPIs, trend chart, severity distribution, service health, resource utilization, recent incidents</td>
+</tr>
+<tr>
+<td>Agent Workspace</td>
+<td>Persistent multi-turn investigation sessions, evidence panels, hypotheses, logs, platform/environment context</td>
+</tr>
+<tr>
+<td>Incident Center</td>
+<td>Search, filters, severity/status filtering, incident detail context</td>
+</tr>
+<tr>
+<td>Permission Center</td>
+<td>Review, approve, deny, clarification, and execution-plan presentation</td>
+</tr>
+<tr>
+<td>Knowledge Base</td>
+<td>Document categories, statuses, chunk metadata, upload and preview interactions</td>
+</tr>
+<tr>
+<td>Integrations</td>
+<td>GitHub, AWS, Kubernetes, Docker, PostgreSQL, Ollama, Prometheus, Grafana demo states</td>
+</tr>
+<tr>
+<td>Audit Logs</td>
+<td>Actor/action/resource filtering and result states</td>
+</tr>
+<tr>
+<td>Settings</td>
+<td>Profile, workspace, appearance, notifications, agent, model, security, and policy controls</td>
+</tr>
+</tbody></table>
+<h3>Conversation behavior</h3>
+<p>The Agent Workspace implements:</p>
+<ul>
+<li>Multiple investigation sessions</li>
+<li>Unique investigation IDs</li>
+<li>Chronological user and agent messages</li>
+<li>Full in-session history</li>
+<li>Persistent browser storage</li>
+<li>Active-session restoration</li>
+<li>Context fields for incident, platform, environment, logs, evidence, and findings</li>
+<li>Thinking indicator</li>
+<li>Ready state after a response</li>
+<li>Enter to send</li>
+<li>Shift+Enter to insert a newline</li>
+<li>Send disabled during processing or when the draft is empty</li>
+<li>Duplicate-send prevention</li>
+<li>New-investigation creation</li>
+<li>Archived-conversation confirmation</li>
+</ul>
+<h2>3. Architecture</h2>
+<pre><code class="language-mermaid">flowchart LR
+    Browser[React SPA] --&gt; Router[React Router]
+    Router --&gt; Pages[Operational UI Pages]
+    Pages --&gt; MockService[Mock and Conversation Services]
+    MockService --&gt; LocalStorage[Browser localStorage]
+
+    FutureAPI[FastAPI Future Backend] -. replace mock service .-&gt; MockService
+    FutureAPI -.-&gt; LangGraph[LangGraph Agent]
+    FutureAPI -.-&gt; PostgreSQL[PostgreSQL]
+    LangGraph -.-&gt; Ollama[Ollama or Hosted Model]
+    LangGraph -.-&gt; Tools[Approved Infrastructure Tools]
+</code></pre>
+<h3>Current source layout</h3>
+<ul>
+<li><code>src/App.tsx</code>: application shell, routes, pages, and workspace interactions</li>
+<li><code>src/main.tsx</code>: React entry point</li>
+<li><code>src/styles.css</code>: design tokens and responsive layout</li>
+<li><code>src/types.ts</code>: incident, permission, audit, and conversation types</li>
+<li><code>src/mocks.ts</code>: simulated records</li>
+<li><code>src/services.ts</code>: replaceable API abstraction and browser-persisted conversation service</li>
+<li><code>vite.config.ts</code>: Vite configuration and temporary tunnel host allowance</li>
+<li><code>dist/</code>: generated production build</li>
+<li><code>package-lock.json</code>: reproducible dependency resolution</li>
+</ul>
+<h2>4. Data storage</h2>
+<h3>Browser hardware storage</h3>
+<p>The conversation prototype stores data in browser localStorage on the user&#39;s local disk or browser profile.</p>
+<p>Storage keys:</p>
+<ul>
+<li><code>ops-mate-conversations-v1</code></li>
+<li><code>ops-mate-active-conversation-v1</code></li>
+</ul>
+<p>LocalStorage contains:</p>
+<ul>
+<li>Investigation session ID</li>
+<li>Investigation title</li>
+<li>Incident context</li>
+<li>Platform and environment</li>
+<li>Pasted log text</li>
+<li>Evidence and finding arrays</li>
+<li>Message IDs, roles, text, and timestamps</li>
+<li>Ready, thinking, and archived status</li>
+</ul>
+<p>LocalStorage is not a durable server database. It is isolated per browser and origin. Clearing browser storage removes conversations. Private browsing and different devices do not share conversations.</p>
+<h3>No current server storage</h3>
+<p>The current prototype has no:</p>
+<ul>
+<li>PostgreSQL database</li>
+<li>Vector database</li>
+<li>Redis queue</li>
+<li>Object storage</li>
+<li>Server-side conversation memory</li>
+<li>Authentication database</li>
+<li>Secret store</li>
+<li>Infrastructure connection</li>
+</ul>
+<h2>5. Hardware and runtime assumptions</h2>
+<p>The validated local demo ran on the development machine with:</p>
+<ul>
+<li>Windows</li>
+<li>VS Code</li>
+<li>PowerShell</li>
+<li>Node.js/npm</li>
+<li>A local Vite server</li>
+<li>Cloudflared for temporary tunneling</li>
+</ul>
+<p>No GPU or Ollama model was required for the current frontend demo because responses are generated by deterministic mock branching.</p>
+<p>Future agent deployment may require:</p>
+<ul>
+<li>CPU for the FastAPI service</li>
+<li>GPU or remote model endpoint for local LLM inference</li>
+<li>PostgreSQL persistent storage</li>
+<li>pgvector storage</li>
+<li>Network access to approved infrastructure APIs</li>
+<li>Object storage for uploaded documents</li>
+<li>HTTPS certificate and stable DNS</li>
+</ul>
+<h2>6. Current pipeline</h2>
+<h3>Page pipeline</h3>
+<pre><code class="language-text">Browser route
+  -&gt; React Router
+  -&gt; Page component
+  -&gt; Mock or conversation service
+  -&gt; React state/localStorage
+  -&gt; Rendered UI
+</code></pre>
+<h3>Conversation pipeline</h3>
+<pre><code class="language-text">User enters text
+  -&gt; Enter or Send handler
+  -&gt; Empty/thinking guard
+  -&gt; User message appended
+  -&gt; Status set to Thinking
+  -&gt; User and Thinking state stored
+  -&gt; 900 ms simulated processing delay
+  -&gt; Complete session history supplied to mock response generator
+  -&gt; Agent response appended
+  -&gt; Status set to Ready
+  -&gt; Complete session persisted
+</code></pre>
+<h3>Build pipeline</h3>
+<pre><code class="language-text">TypeScript source
+  -&gt; tsc -b type checking
+  -&gt; Vite/Rolldown bundle
+  -&gt; dist/assets outputs
+</code></pre>
+<h3>Exposure pipeline</h3>
+<pre><code class="language-text">Local Vite server
+  -&gt; Cloudflare quick tunnel
+  -&gt; Temporary trycloudflare.com HTTPS URL
+</code></pre>
+<p>Quick tunnels are temporary and not a production hosting strategy.</p>
+<h2>7. Verification completed</h2>
+<p>Verified from the browser and build process:</p>
+<ul>
+<li>Production build completed successfully</li>
+<li>Five consecutive test messages were sent</li>
+<li>Eleven chronological message bubbles remained in the active test session</li>
+<li>The original response plus five user/agent pairs remained visible</li>
+<li>The conversation remained visible after page refresh</li>
+<li>The conversation remained visible after direct navigation away and back</li>
+<li>The build exposes no TypeScript errors at completion</li>
+<li>The public tunnel route reached the OPS//MATE shell</li>
+</ul>
+<p>The tunnel link may become unavailable when its local process, network route, origin server, or Cloudflare quick tunnel expires.</p>
+<h2>8. Proof locations</h2>
+<p>For a portfolio demonstration, record evidence in:</p>
+<ul>
+<li>Browser: <code>/agent</code> for live conversation behavior</li>
+<li>Browser: <code>/</code> for dashboard visuals</li>
+<li>Browser: <code>/permissions</code> for approval workflow</li>
+<li>Browser: <code>/incidents</code> for filtering and incident detail</li>
+<li>Browser: <code>/audit</code> for audit records</li>
+<li>VS Code: <code>src/App.tsx</code> for UI and routes</li>
+<li>VS Code: <code>src/services.ts</code> for persistence and mock-agent logic</li>
+<li>VS Code: <code>src/types.ts</code> for typed models</li>
+<li>VS Code: <code>dist/</code> for build output</li>
+<li>Browser DevTools: Application &gt; Local Storage for persisted conversations</li>
+<li>Browser DevTools: Console for runtime errors</li>
+<li>Browser DevTools: Network for failed assets or API status</li>
+<li>Terminal: <code>npm run build</code> for compile proof</li>
+</ul>
+<h2>9. Demo boundaries</h2>
+<p>OPS//MATE currently makes no real operational calls. In particular:</p>
+<ul>
+<li>It does not authenticate against AWS or Kubernetes</li>
+<li>It does not store credentials</li>
+<li>It does not execute <code>kubectl</code>, shell commands, or HTTP tool calls</li>
+<li>It does not perform database queries</li>
+<li>It does not ingest real document files</li>
+<li>It does not connect a real LLM</li>
+<li>It does not retrieve real logs or metrics</li>
+<li>It does not execute approvals or rollbacks</li>
+<li>It does not provide server-side multi-user isolation</li>
+</ul>
+<p>All confidence values and evidence are labeled or presented as simulated.</p>
+<h2>10. Production roadmap</h2>
+<h3>Phase A: backend foundation</h3>
+<ul>
+<li>FastAPI project with environment configuration</li>
+<li>Pydantic request and response models</li>
+<li>PostgreSQL with migrations</li>
+<li>Conversation, message, incident, evidence, and audit tables</li>
+<li>REST endpoints for sessions and messages</li>
+<li>WebSocket or streaming endpoint for agent output</li>
+<li>Server-side session ownership and authorization</li>
+</ul>
+<h3>Phase B: agent pipeline</h3>
+<ul>
+<li>LangGraph investigation state machine</li>
+<li>Stages for evidence collection, analysis, hypothesis ranking, approval, execution, and validation</li>
+<li>Explicit state persistence and replay support</li>
+<li>Complete conversation history sent to the model</li>
+<li>Citations from documents and operational evidence</li>
+<li>Tool-call allowlisting</li>
+<li>Token, timeout, and cost limits</li>
+</ul>
+<h3>Phase C: knowledge and models</h3>
+<ul>
+<li>Ollama for local/private model development</li>
+<li>Hosted model option for production</li>
+<li>Document extraction and chunking</li>
+<li>pgvector embeddings</li>
+<li>Search, reranking, metadata filtering, and citation provenance</li>
+<li>Model configuration stored on the backend</li>
+</ul>
+<h3>Phase D: infrastructure integrations</h3>
+<ul>
+<li>Kubernetes read-only client</li>
+<li>AWS signed API access</li>
+<li>Prometheus metrics and alerts</li>
+<li>Grafana dashboard links</li>
+<li>GitHub deployment metadata</li>
+<li>PostgreSQL health evidence</li>
+<li>Docker container metadata</li>
+</ul>
+<h3>Phase E: permissions and security</h3>
+<ul>
+<li>OAuth/OIDC login</li>
+<li>Workspace and role authorization</li>
+<li>Separate read/write scopes</li>
+<li>Short-lived credentials</li>
+<li>Risk and destructive-action policies</li>
+<li>Human approval enforcement</li>
+<li>Rollback plans and validation checks</li>
+<li>Complete immutable audit trail</li>
+<li>Secrets managed outside frontend code</li>
+</ul>
+<h3>Phase F: operations and deployment</h3>
+<ul>
+<li>Docker image builds</li>
+<li>CI/CD pipeline</li>
+<li>Automated tests</li>
+<li>Preview environments</li>
+<li>Cloud hosting or Kubernetes deployment</li>
+<li>HTTPS and stable DNS</li>
+<li>Health endpoints and readiness checks</li>
+<li>Structured logs and metrics</li>
+<li>Distributed tracing</li>
+<li>Backups and retention policies</li>
+<li>Rate limits and abuse protection</li>
+</ul>
+<h2>11. Pipeline proposal</h2>
+<pre><code class="language-mermaid">sequenceDiagram
+    participant User
+    participant React
+    participant FastAPI
+    participant LangGraph
+    participant pgvector
+    participant Postgres
+    participant Tools
+
+    User-&gt;&gt;React: Send follow-up
+    React-&gt;&gt;FastAPI: Session ID plus message
+    FastAPI-&gt;&gt;Postgres: Load conversation and incident context
+    FastAPI-&gt;&gt;LangGraph: Run turn with complete history
+    LangGraph-&gt;&gt;pgvector: Retrieve relevant sources
+    LangGraph-&gt;&gt;Tools: Request read-only evidence only
+    Tools--&gt;&gt;LangGraph: Metrics, logs, or deployment data
+    LangGraph--&gt;&gt;FastAPI: Response plus evidence and proposed actions
+    FastAPI-&gt;&gt;Postgres: Persist message and findings
+    FastAPI--&gt;&gt;React: Stream response and status
+    React--&gt;&gt;User: Render chronological response
+</code></pre>
+<h2>12. Recommended delivery order</h2>
+<ol>
+<li>Stabilize frontend tests and route coverage</li>
+<li>Add a real API contract and remove direct localStorage dependencies</li>
+<li>Implement PostgreSQL session persistence</li>
+<li>Implement authentication and workspace isolation</li>
+<li>Add read-only Kubernetes and metrics tools</li>
+<li>Add LangGraph turn orchestration</li>
+<li>Add pgvector document retrieval</li>
+<li>Add approval and audit enforcement</li>
+<li>Add write tools behind short-lived least-privilege approval</li>
+<li>Deploy with CI/CD and monitoring</li>
+</ol>
+</body></html>
